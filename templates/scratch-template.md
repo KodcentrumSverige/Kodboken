@@ -27,7 +27,7 @@ Varje steg ska innehålla:
 
 ### Steg 1: Gör så att katten säger hej
 
-Dra in blocket "när grön flagg klickas på" och "säg hej i 2 sekunder":
+Dra in blocket "när grön flagga klickas på" och "säg hej i 2 sekunder":
 
 ![Bild på blocket "när gröna flaggan klickas" och "säg Hej! i 2 sekunder"](link-till-bild-här.png)
 
