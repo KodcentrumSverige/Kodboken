@@ -1,1 +1,588 @@
-Här komemr Python uppgifterna att läggas. utgå ifrån python mallen under templates
+# Pythonuppgift: [Gör dit python spel] [Erling Andersson]
+
+## Syfte
+Beskriv kort vad eleven lär sig i uppgiften.  
+Exempel:  
+> I den här uppgiften lär sig eleven att skapa ett simpelt spel i python med hjälp av biblioteket pygame
+
+---
+
+## Förkunskaper
+Lista gärna vad som är bra att kunna innan man börjar.  
+Exempel:
+- Hur man startar Python
+- använda variabler
+- förstå if-satser
+- använda loopar
+- installera bibliotek med pip
+
+---
+# Snake Game i Pygame – "Steg för steg"
+
+## Steg 1: Importera bibliotek
+
+Först behöver vi importera de bibliotek som spelet behöver använda.
+
+```python
+import pygame
+import sys
+import random
+from pygame.math import Vector2
+```
+
+pygame används för att skapa spelet.  
+sys används för att kunna avsluta programmet.  
+random används för att slumpa fram fruktens position.  
+Vector2 hjälper oss att hantera positioner och rörelser enklare.
+
+---
+
+## Steg 2: Starta Pygame och skapa spelrutan
+
+Nu skapar vi själva spel-fönstret.
+
+```python
+pygame.init()
+
+cell_size = 40
+cell_numb = 20
+
+screen = pygame.display.set_mode(
+    (cell_size * cell_numb, cell_size * cell_numb)
+)
+
+pygame.display.set_caption("Snake Game")
+
+clock = pygame.time.Clock()
+```
+
+pygame.init() startar alla funktioner i Pygame, så att spelet kan göra spel saker.  
+cell_size bestämmer storleken på varje ruta.  
+cell_numb bestämmer hur många rutor spelplanen ska ha.  
+set_mode() skapar spel-fönstret.  
+set_caption() ger spelet ett namn.  
+clock används för att styra spelets hastighet.
+
+---
+
+## Steg 3: Skapa en font för poängen
+
+Nu gör vi en textstil för att visa spelarens poäng.
+
+```python
+game_font = pygame.font.SysFont("Arial", 25)
+```
+
+SysFont() skapar en font.  
+"Arial" är textens stil.  
+25 är textens storlek.
+
+---
+
+## Steg 4: Skapa Snake-klassen
+
+Nu skapar vi en klass för ormen.
+
+```python
+class Snake:
+    def __init__(self):
+        self.body = [Vector2(7, 10), Vector2(6, 10), Vector2(5, 10)]
+        self.direction = Vector2(1, 0)
+        self.new_block = False
+```
+
+body innehåller alla delar av ormen.  
+direction bestämmer åt vilket håll ormen rör sig.  
+new_block används när ormen ska växa.
+
+---
+
+## Steg 5: Rita ormen på skärmen
+
+Nu gör vi en funktion som ritar ormen.
+
+```python
+def draw_snake(self):
+
+    for block in self.body:
+
+        x_pos = int(block.x * cell_size)
+        y_pos = int(block.y * cell_size)
+
+        snake_rect = pygame.Rect(
+            x_pos,
+            y_pos,
+            cell_size,
+            cell_size
+        )
+
+        pygame.draw.rect(screen, (0, 180, 0), snake_rect)
+        pygame.draw.rect(screen, (0, 100, 0), snake_rect, 2)
+```
+
+Loopen går igenom varje del av ormen.  
+Rect() skapar en ruta.  
+draw.rect() ritar rutan på skärmen.  
+Den andra draw.rect() skapar en mörk kant runt ormen.
+
+---
+
+## Steg 6: Flytta ormen
+
+Nu gör vi så att ormen kan röra sig.
+
+```python
+def move_snake(self):
+
+    if self.new_block:
+
+        body_copy = self.body[:]
+
+        body_copy.insert(
+            0,
+            body_copy[0] + self.direction
+        )
+
+        self.body = body_copy
+
+        self.new_block = False
+
+    else:
+
+        body_copy = self.body[:-1]
+
+        body_copy.insert(
+            0,
+            body_copy[0] + self.direction
+        )
+
+        self.body = body_copy
+```
+
+Vi skapar en kopia av ormens kropp.  
+En ny del läggs längst fram i rörelseriktningen.  
+Om ormen inte ska växa tas sista delen bort.
+
+---
+
+## Steg 7: Låt ormen växa
+
+När spelaren äter en frukt ska ormen bli längre.
+
+```python
+def add_block(self):
+    self.new_block = True
+```
+
+Funktionen ändrar variabeln new_block till True.  
+Nästa gång ormen flyttas växer den med en ruta.
+
+---
+
+## Steg 8: Skapa Fruit-klassen
+
+Nu gör vi en klass för frukten, så att vi kan entligen äta den.
+
+```python
+class Fruit:
+
+    def __init__(self):
+        self.randomize()
+```
+
+När en frukt skapas körs funktionen randomize().  
+Det gör att frukten får en slumpmässig position.
+
+---
+
+## Steg 9: Rita frukten
+
+Nu ritar vi frukten som en cirkel.
+
+```python
+def draw_fruit(self):
+
+    x_pos = int(
+        self.pos.x * cell_size + cell_size / 2
+    )
+
+    y_pos = int(
+        self.pos.y * cell_size + cell_size / 2
+    )
+
+    pygame.draw.circle(
+        screen,
+        (220, 0, 0),
+        (x_pos, y_pos),
+        cell_size // 2 - 4
+    )
+```
+
+Frukten placeras mitt i rutan.  
+draw.circle() används för att rita cirkeln.  
+(220, 0, 0) är färgen röd.
+
+---
+
+## Steg 10: Slumpa fruktens position
+
+Nu gör vi så att frukten hamnar på en ny plats.
+
+```python
+def randomize(self):
+
+    self.x = random.randint(
+        0,
+        cell_numb - 1
+    )
+
+    self.y = random.randint(
+        0,
+        cell_numb - 1
+    )
+
+    self.pos = Vector2(
+        self.x,
+        self.y
+    )
+```
+
+randint() väljer ett slumpmässigt tal.  
+Frukten får en slumpad x- och y-position.  
+Positionen sparas i self.pos.
+
+---
+
+## Steg 11: Skapa Main-klassen
+
+Nu samlar vi hela spelet i en huvudklass.
+
+```python
+class Main:
+
+    def __init__(self):
+
+        self.snake = Snake()
+
+        self.fruit = Fruit()
+
+        self.score = 0
+```
+
+Klassen innehåller både ormen och frukten.  
+score håller reda på spelarens poäng.
+
+---
+
+## Steg 12: Uppdatera spelet
+
+Nu gör vi en funktion som uppdaterar spelet.
+
+```python
+def update(self):
+
+    self.snake.move_snake()
+
+    self.check_collision()
+
+    self.check_fail()
+```
+
+Ormen flyttas framåt.  
+Spelet kontrollerar om frukten har blivit uppäten.  
+Spelet kontrollerar om spelaren har förlorat.
+
+---
+
+## Steg 13: Rita allt i spelet
+
+Nu ritar vi alla delar av spelet.
+
+```python
+def draw_elements(self):
+
+    self.draw_grass()
+
+    self.fruit.draw_fruit()
+
+    self.snake.draw_snake()
+
+    self.draw_score()
+```
+
+Funktionen ritar:
+- bakgrunden
+- frukten
+- ormen
+- poängen
+
+---
+
+## Steg 14: Skapa rutigt gräs
+
+Nu gör vi bakgrunden snyggare.
+
+```python
+def draw_grass(self):
+
+    grass_color = (28, 145, 74)
+
+    for row in range(cell_numb):
+
+        for col in range(cell_numb):
+
+            if (row + col) % 2 == 0:
+
+                grass_rect = pygame.Rect(
+                    col * cell_size,
+                    row * cell_size,
+                    cell_size,
+                    cell_size
+                )
+
+                pygame.draw.rect(
+                    screen,
+                    grass_color,
+                    grass_rect
+                )
+```
+
+Två loopar går igenom alla rutor.  
+Varannan ruta färgas grön.  
+Det skapar ett rutigt mönster.
+
+---
+
+## Steg 15: Visa spelarens poäng
+
+Nu visar vi poängen på skärmen.
+
+```python
+def draw_score(self):
+
+    score_text = str(self.score)
+
+    score_surface = game_font.render(
+        "Score: " + score_text,
+        True,
+        (255, 255, 255)
+    )
+
+    score_rect = score_surface.get_rect(
+        center=(
+            cell_size * cell_numb - 80,
+            cell_size * cell_numb - 20
+        )
+    )
+
+    screen.blit(
+        score_surface,
+        score_rect
+    )
+```
+
+render() skapar texten.  
+blit() visar texten på skärmen.  
+Poängen uppdateras hela tiden.
+
+---
+
+## Steg 16: Kontrollera om ormen äter frukten
+
+Nu gör vi kollisionskontroll.
+
+```python
+def check_collision(self):
+
+    if self.fruit.pos == self.snake.body[0]:
+
+        self.fruit.randomize()
+
+        self.snake.add_block()
+
+        self.score += 1
+```
+
+Om ormens huvud träffar frukten:
+- flyttas frukten
+- ormen växer
+- poängen ökar
+
+---
+
+## Steg 17: Kontrollera om spelaren förlorar
+
+Nu kontrollerar vi om ormen kraschar.
+
+```python
+def check_fail(self):
+
+    if not 0 <= self.snake.body[0].x < cell_numb:
+        self.game_over()
+
+    if not 0 <= self.snake.body[0].y < cell_numb:
+        self.game_over()
+
+    for block in self.snake.body[1:]:
+
+        if block == self.snake.body[0]:
+            self.game_over()
+```
+
+Spelaren förlorar om:
+- ormen går utanför spelplanen
+- ormen krockar med sig själv
+
+---
+
+## Steg 18: Avsluta spelet
+
+Nu gör vi en funktion för Game Over.
+
+```python
+def game_over(self):
+
+    print("Game Over!")
+
+    print("Total score:", self.score)
+
+    pygame.quit()
+
+    sys.exit()
+```
+
+Programmet skriver ut spelarens poäng.  
+pygame.quit() stänger spelet.  
+sys.exit() avslutar programmet helt.
+
+---
+
+## Steg 19: Skapa spelets huvudobjekt
+
+Nu skapar vi själva spelet.
+
+```python
+main_game = Main()
+```
+
+Ett objekt av klassen Main skapas.  
+Därmed startar hela spelet.
+
+---
+
+## Steg 20: Skapa en timer för uppdateringar
+
+Nu bestämmer vi hur snabbt ormen ska röra sig.
+
+```python
+SCREEN_UPDATE = pygame.USEREVENT
+
+pygame.time.set_timer(
+    SCREEN_UPDATE,
+    150
+)
+```
+
+Ett eget event skapas.  
+Var 150 millisekund uppdateras spelet.
+
+---
+
+## Steg 21: Skapa spelets huvudloop
+
+Nu skapar vi den viktigaste delen av spelet.
+
+```python
+while True:
+```
+
+Loopen körs hela tiden.  
+Så länge programmet är öppet fortsätter spelet att uppdateras.
+
+---
+
+## Steg 22: Hantera events
+
+Nu läser vi av spelarens tangenttryckningar.
+
+```python
+for event in pygame.event.get():
+
+    if event.type == pygame.QUIT:
+
+        pygame.quit()
+
+        sys.exit()
+```
+
+Programmet lyssnar efter olika händelser.  
+Om spelaren stänger fönstret avslutas spelet.
+
+---
+
+## Steg 23: Uppdatera spelet
+
+Nu körs spelets uppdateringar.
+
+```python
+if event.type == SCREEN_UPDATE:
+
+    main_game.update()
+```
+
+Varje gång timern aktiveras flyttas ormen och spelet uppdateras.
+
+---
+
+## Steg 24: Styr ormen med tangentbordet
+
+Nu gör vi så att spelaren kan styra ormen.
+
+```python
+if event.type == pygame.KEYDOWN:
+
+    if event.key == pygame.K_UP:
+
+        if main_game.snake.direction.y != 1:
+            main_game.snake.direction = Vector2(0, -1)
+
+    if event.key == pygame.K_DOWN:
+
+        if main_game.snake.direction.y != -1:
+            main_game.snake.direction = Vector2(0, 1)
+
+    if event.key == pygame.K_LEFT:
+
+        if main_game.snake.direction.x != 1:
+            main_game.snake.direction = Vector2(-1, 0)
+
+    if event.key == pygame.K_RIGHT:
+
+        if main_game.snake.direction.x != -1:
+            main_game.snake.direction = Vector2(1, 0)
+```
+
+Piltangenterna styr ormens riktning.  
+Spelaren kan inte direkt vända bakåt in i sig själv.
+
+---
+
+## Steg 25: Rita och uppdatera skärmen
+
+Till sist ritas allt på skärmen.
+
+```python
+screen.fill((17, 143, 99))
+
+main_game.draw_elements()
+
+pygame.display.update()
+
+clock.tick(60)
+```
+
+fill() färgar bakgrunden.  
+draw_elements() ritar alla delar av spelet.  
+display.update() uppdaterar skärmen.  
+tick(60) begränsar spelet till 60 FPS.
+
